@@ -70,9 +70,9 @@ export function applyFilters(rows: ExcelRow[], headers: string[], filters: Filte
 
 export function calculateKPIs(rows: ExcelRow[], headers: string[]): KPIData {
   const courseCol = findColumn(headers, COLUMN_MAP.courseName);
-  const uniqueCourses = courseCol 
-    ? new Set(rows.map(r => r[courseCol]).filter(v => v !== null && v !== undefined && String(v).trim() !== ''))
-    : new Set<unknown>();
+  const totalCourses = courseCol 
+    ? rows.filter(r => r[courseCol] !== null && r[courseCol] !== undefined && String(r[courseCol]).trim() !== '').length
+    : rows.length;
 
   const totalRegistered = rows.reduce((sum, row) => 
     sum + getNumericValue(row, headers, COLUMN_MAP.registeredCount), 0);
@@ -110,7 +110,7 @@ export function calculateKPIs(rows: ExcelRow[], headers: string[]): KPIData {
   }
 
   return {
-    totalCourses: uniqueCourses.size || rows.length,
+    totalCourses,
     totalRegistered,
     totalActualAttendance,
     totalTrainingHours,
